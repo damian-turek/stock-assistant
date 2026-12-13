@@ -1,18 +1,34 @@
 import os
+from pathlib import Path
 
 import pandas as pd
-from dotenv import load_dotenv
 from fdnpy import FinancialDataClient
 
 
-load_dotenv()
+def _load_env_file() -> None:
+    env_path = Path(__file__).resolve().parents[2] / ".env"
+
+    if not env_path.exists():
+        return
+
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+
+        name, value = line.split("=", 1)
+        name = name.strip()
+        value = value.strip().strip("\"'")
+
+        if name:
+            os.environ.setdefault(name, value)
 
 
-def fetch_financial_data_prices(
-    symbol: str,
-    max_records: int = 300
-) -> pd.DataFrame:
+_load_env_file()
 
+
+def _get_api_client() -> FinancialDataClient:
     api_key = os.getenv("FINANCIALDATA_API_KEY")
 
     if not api_key:
@@ -20,7 +36,15 @@ def fetch_financial_data_prices(
             "FINANCIALDATA_API_KEY was not found. Check your .env file."
         )
 
-    client = FinancialDataClient(api_key)
+    return FinancialDataClient(api_key)
+
+
+def fetch_financial_data_prices(
+    symbol: str,
+    max_records: int = 300
+) -> pd.DataFrame:
+
+    client = _get_api_client()
 
     records = client.get_stock_prices(
         identifier=symbol,
@@ -33,7 +57,6 @@ def fetch_financial_data_prices(
         )
 
     data = pd.DataFrame(records)
-
     data["date"] = pd.to_datetime(data["date"])
 
     data = data.rename(
@@ -51,18 +74,12 @@ def fetch_financial_data_prices(
 
     return data
 
+
 def fetch_financial_data_symbols(
     max_records: int = 300
 ) -> pd.DataFrame:
 
-    api_key = os.getenv("FINANCIALDATA_API_KEY")
-
-    if not api_key:
-        raise RuntimeError(
-            "FINANCIALDATA_API_KEY was not found. Check your .env file."
-        )
-
-    client = FinancialDataClient(api_key)
+    client = _get_api_client()
 
     records = client.get_stock_symbols(
         max_records=max_records
@@ -73,6 +90,4 @@ def fetch_financial_data_symbols(
             "No stock symbols found."
         )
 
-    data = pd.DataFrame(records)
-
-    return data
+    return pd.DataFrame(records)
