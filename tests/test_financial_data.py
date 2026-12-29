@@ -1,10 +1,11 @@
 import pandas as pd
 import pytest
 
-from collectors.financial_data import (
+from src.collectors.financial_data import (
     fetch_financial_data_prices,
     fetch_financial_data_symbols,
 )
+
 
 def test_fetch_financial_data_prices(monkeypatch):
     records = [
@@ -36,11 +37,11 @@ def test_fetch_financial_data_prices(monkeypatch):
             return records
 
     monkeypatch.setattr(
-        "collectors.financial_data.FinancialDataClient",
+        "src.collectors.financial_data.FinancialDataClient",
         FakeClient
     )
     monkeypatch.setattr(
-        "collectors.financial_data.os.getenv",
+        "src.collectors.financial_data.os.getenv",
         lambda name: "test-api-key"
     )
 
@@ -67,11 +68,11 @@ def test_fetch_financial_data_prices_empty_response(monkeypatch):
             return []
 
     monkeypatch.setattr(
-        "collectors.financial_data.FinancialDataClient",
+        "src.collectors.financial_data.FinancialDataClient",
         FakeClient
     )
     monkeypatch.setattr(
-        "collectors.financial_data.os.getenv",
+        "src.collectors.financial_data.os.getenv",
         lambda name: "test-api-key"
     )
 
@@ -81,7 +82,7 @@ def test_fetch_financial_data_prices_empty_response(monkeypatch):
 
 def test_fetch_financial_data_prices_missing_api_key(monkeypatch):
     monkeypatch.setattr(
-        "collectors.financial_data.os.getenv",
+        "src.collectors.financial_data.os.getenv",
         lambda name: None
     )
 
@@ -108,11 +109,11 @@ def test_fetch_financial_data_symbols(monkeypatch):
             return records
 
     monkeypatch.setattr(
-        "collectors.financial_data.FinancialDataClient",
+        "src.collectors.financial_data.FinancialDataClient",
         FakeClient
     )
     monkeypatch.setattr(
-        "collectors.financial_data.os.getenv",
+        "src.collectors.financial_data.os.getenv",
         lambda name: "test-api-key"
     )
 
@@ -136,11 +137,11 @@ def test_fetch_financial_data_symbols_empty_response(monkeypatch):
             return []
 
     monkeypatch.setattr(
-        "collectors.financial_data.FinancialDataClient",
+        "src.collectors.financial_data.FinancialDataClient",
         FakeClient
     )
     monkeypatch.setattr(
-        "collectors.financial_data.os.getenv",
+        "src.collectors.financial_data.os.getenv",
         lambda name: "test-api-key"
     )
 
